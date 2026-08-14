@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hanoi Travel & Food Guide | 河内吃喝玩乐攻略</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        hanoi: {
+                            gold: '#D97706',       
+                            ochre: '#B45309',      
+                            teal: '#0F5132',       
+                            darkteal: '#064E3B',   
+                            cream: '#FDFBF7',      
+                            paper: '#F5ECE1',      
+                            terracotta: '#C2410C', 
+                            coffee: '#451A03'      
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif SC"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #262626;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .font-serif-title {
+            font-family: 'Noto Serif SC', serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(217, 119, 6, 0.15);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Smooth scrolling for touch devices */
+        .touch-pan-x {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+<body class="bg-hanoi-cream text-stone-800 relative selection:bg-hanoi-gold selection:text-white">
+
+    <header class="sticky top-0 z-40 bg-hanoi-cream/95 backdrop-blur-md border-b border-hanoi-gold/20 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-hanoi-teal flex items-center justify-center text-hanoi-gold text-xl font-bold shadow-md shrink-0">
+                        <i class="fa-solid me-0.5 fa-mug-hot"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold font-serif-title text-hanoi-darkteal tracking-wide block leading-tight">Hanoi Explorer</span>
+                        <span class="text-xs text-hanoi-gold tracking-widest uppercase font-semibold" data-i18n="logo-sub">河内吃喝玩乐攻略</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden lg:flex items-center space-x-8 font-medium text-sm text-stone-700">
+                    <a href="#discover" class="hover:text-hanoi-gold transition-colors"><i class="fa-solid fa-compass mr-1 text-hanoi-gold"></i><span data-i18n="nav-1">探索精选</span></a>
+                    <a href="#itinerary" class="hover:text-hanoi-gold transition-colors"><i class="fa-solid fa-route mr-1 text-hanoi-gold"></i><span data-i18n="nav-2">推荐行程</span></a>
+                    <a href="#toolkit" class="hover:text-hanoi-gold transition-colors"><i class="fa-solid fa-toolbox mr-1 text-hanoi-gold"></i><span data-i18n="nav-3">旅行实用箱</span></a>
+                    <a href="#tips" class="hover:text-hanoi-gold transition-colors"><i class="fa-solid fa-lightbulb mr-1 text-hanoi-gold"></i><span data-i18n="nav-4">避坑指南</span></a>
+                </nav>
+
+                <!-- Actions & Language Switcher -->
+                <div class="flex items-center space-x-3 sm:space-x-4">
+                    <!-- Language Switcher -->
+                    <div class="relative">
+                        <select id="langSwitcher" onchange="changeLanguage(this.value)" class="appearance-none bg-stone-100/50 hover:bg-stone-200/50 border border-stone-200 text-stone-700 text-xs sm:text-sm font-semibold rounded-full pl-3 pr-8 py-2 focus:outline-none focus:border-hanoi-gold transition-colors cursor-pointer">
+                            <option value="zh-CN">简体中文</option>
+                            <option value="zh-TW">繁體中文</option>
+                            <option value="en">English</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-[10px] text-stone-500 pointer-events-none"></i>
+                    </div>
+
+                    <button id="openFavoritesBtn" class="relative bg-hanoi-paper hover:bg-hanoi-gold/20 text-hanoi-darkteal p-2.5 rounded-full transition-all flex items-center justify-center border border-hanoi-gold/30">
+                        <i class="fa-solid fa-heart text-hanoi-terracotta text-lg"></i>
+                        <span id="favCountBadge" class="absolute -top-1 -right-1 bg-hanoi-terracotta text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">0</span>
+                    </button>
+                    <a href="#toolkit" onclick="spinRandomFood()" class="hidden md:inline-flex items-center space-x-2 bg-hanoi-teal hover:bg-hanoi-darkteal text-white px-4 py-2 rounded-full text-sm font-semibold shadow-md hover:shadow-lg transition-all">
+                        <i class="fa-solid fa-dice text-hanoi-gold"></i>
+                        <span data-i18n="btn-random">今天吃什么？</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="relative min-h-[580px] flex items-center justify-center overflow-hidden bg-hanoi-coffee text-white">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1555921015-5532091f6026?auto=format&fit=crop&w=1920&q=80" 
+                 alt="Hanoi Old Quarter Street" 
+                 class="w-full h-full object-cover object-center opacity-40 mix-blend-overlay"
+                 onerror="this.src='https://placehold.co/1920x1080/451A03/FFF?text=Hanoi+Street'">
+            <div class="absolute inset-0 bg-gradient-to-t from-hanoi-coffee via-hanoi-coffee/50 to-transparent"></div>
+        </div>
+
+        <div class="relative z-10 max-w-5xl mx-auto px-4 text-center py-16">
+            <div class="inline-flex items-center space-x-2 bg-hanoi-gold/20 border border-hanoi-gold/40 backdrop-blur-md px-4 py-1.5 rounded-full mb-6">
+                <span class="w-2 h-2 rounded-full bg-hanoi-gold animate-pulse"></span>
+                <span class="text-xs sm:text-sm font-medium tracking-wide text-hanoi-cream" data-i18n="hero-tag">千年古都 · 浪漫法式风情 · 街头美食天堂</span>
+            </div>
+            
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-bold font-serif-title leading-tight mb-6 tracking-wide">
+                <span data-i18n="hero-title-1">越夜越美丽</span> <span class="text-hanoi-gold italic font-normal">·</span> <span data-i18n="hero-title-2">漫步河内</span>
+            </h1>
+            
+            <p class="text-stone-300 text-base sm:text-xl max-w-2xl mx-auto mb-10 font-light leading-relaxed" data-i18n="hero-desc">
+                在三十六行街的迷宫中品尝一碗浓郁牛肉粉，于还剑湖畔抿一口鸡蛋咖啡，感受古老越南与法式浪漫交织的市井烟火。
+            </p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto mt-12 text-center border-t border-white/10 pt-8">
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold font-serif-title text-hanoi-gold">36 +</div>
+                    <div class="text-xs text-stone-300 mt-1" data-i18n="stat-1">古街行当巷弄</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold font-serif-title text-hanoi-gold">50,000₫</div>
+                    <div class="text-xs text-stone-300 mt-1" data-i18n="stat-2">地道河粉均价 (~15元)</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold font-serif-title text-hanoi-gold">100 Yrs</div>
+                    <div class="text-xs text-stone-300 mt-1" data-i18n="stat-3">鸡蛋咖啡历史</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold font-serif-title text-hanoi-gold">Top 1</div>
+                    <div class="text-xs text-stone-300 mt-1" data-i18n="stat-4">东南亚慢节奏之都</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main id="discover" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full">
+        
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
+            <div>
+                <div class="flex items-center space-x-2 text-hanoi-gold font-semibold text-sm tracking-wider uppercase mb-2">
+                    <i class="fa-solid fa-fire"></i>
+                    <span>Curated Selection</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-bold font-serif-title text-hanoi-darkteal" data-i18n="filter-title">河内吃喝住行全域探索</h2>
+            </div>
+
+            <!-- Fixed: Using flex-nowrap on mobile + overflow-x-auto, flex-wrap on desktop -->
+            <div class="w-full lg:w-auto">
+                <div class="flex items-center gap-2 overflow-x-auto touch-pan-x lg:flex-wrap lg:overflow-visible no-scrollbar pb-3 lg:pb-0 w-full snap-x">
+                    <button onclick="filterCategory('all', event)" class="filter-btn active shrink-0 snap-start bg-hanoi-teal text-white px-4 py-2 rounded-full text-sm font-medium transition-all shadow-sm">
+                        <span data-i18n="filter-all">✨ 全部吃喝住行</span>
+                    </button>
+                    <button onclick="filterCategory('food', event)" class="filter-btn shrink-0 snap-start bg-white hover:bg-hanoi-paper text-stone-600 px-4 py-2 rounded-full text-sm font-medium transition-all border border-stone-200">
+                        <span data-i18n="filter-food">🍜 地道美食</span>
+                    </button>
+                    <button onclick="filterCategory('coffee', event)" class="filter-btn shrink-0 snap-start bg-white hover:bg-hanoi-paper text-stone-600 px-4 py-2 rounded-full text-sm font-medium transition-all border border-stone-200">
+                        <span data-i18n="filter-coffee">☕ 咖啡甜品</span>
+                    </button>
+                    <button onclick="filterCategory('stay', event)" class="filter-btn shrink-0 snap-start bg-white hover:bg-hanoi-paper text-stone-600 px-4 py-2 rounded-full text-sm font-medium transition-all border border-stone-200">
+                        <span data-i18n="filter-stay">🏨 奢华与精品住宿</span>
+                    </button>
+                    <button onclick="filterCategory('sight', event)" class="filter-btn shrink-0 snap-start bg-white hover:bg-hanoi-paper text-stone-600 px-4 py-2 rounded-full text-sm font-medium transition-all border border-stone-200">
+                        <span data-i18n="filter-sight">🏛️ 景点打卡</span>
+                    </button>
+                    <button onclick="filterCategory('transport', event)" class="filter-btn shrink-0 snap-start bg-white hover:bg-hanoi-paper text-stone-600 px-4 py-2 rounded-full text-sm font-medium transition-all border border-stone-200">
+                        <span data-i18n="filter-transport">🚕 交通与出行</span>
+                    </button>
+                    <button onclick="filterCategory('night', event)" class="filter-btn shrink-0 snap-start bg-white hover:bg-hanoi-paper text-stone-600 px-4 py-2 rounded-full text-sm font-medium transition-all border border-stone-200">
+                        <span data-i18n="filter-night">🍺 嗨晚夜生活</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div id="spotsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Dynamically populated -->
+        </div>
+    </main>
+
+    <section id="itinerary" class="bg-hanoi-paper/60 py-20 border-y border-hanoi-gold/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-hanoi-gold font-semibold text-sm tracking-widest uppercase">Plan Your Trip</span>
+                <h2 class="text-3xl sm:text-4xl font-bold font-serif-title text-hanoi-darkteal mt-2" data-i18n="itinerary-title">河内 3 天 2 夜经典行程路线</h2>
+                <p class="text-stone-600 mt-3 text-base" data-i18n="itinerary-desc">精心打磨的最佳游览顺序，高效穿梭古街巷弄与法式建筑之间，不走回头路。</p>
+            </div>
+
+            <div class="flex justify-center mb-10 overflow-x-auto no-scrollbar w-full px-2 touch-pan-x">
+                <div class="inline-flex p-1.5 bg-white rounded-2xl border border-hanoi-gold/20 shadow-sm space-x-2 shrink-0">
+                    <button onclick="switchDay(1)" id="dayBtn1" class="day-tab shrink-0 bg-hanoi-teal text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-sm">
+                        <span data-i18n="day-1">DAY 1 · 古街人文与美食</span>
+                    </button>
+                    <button onclick="switchDay(2)" id="dayBtn2" class="day-tab shrink-0 text-stone-600 hover:text-hanoi-teal px-6 py-2.5 rounded-xl font-semibold text-sm transition-all">
+                        <span data-i18n="day-2">DAY 2 · 法式优雅与西湖</span>
+                    </button>
+                    <button onclick="switchDay(3)" id="dayBtn3" class="day-tab shrink-0 text-stone-600 hover:text-hanoi-teal px-6 py-2.5 rounded-xl font-semibold text-sm transition-all">
+                        <span data-i18n="day-3">DAY 3 · 隐秘巷弄与夜生活</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="itineraryContent" class="max-w-4xl mx-auto bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-hanoi-gold/10">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <section id="toolkit" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+            <span class="text-hanoi-gold font-semibold text-sm tracking-widest uppercase">Interactive Tools</span>
+            <h2 class="text-3xl sm:text-4xl font-bold font-serif-title text-hanoi-darkteal mt-2" data-i18n="toolkit-title">河内随身助手工具箱</h2>
+            <p class="text-stone-600 mt-3" data-i18n="toolkit-desc">方便即时换算消费、快速用越南语交流与解决选择困难症。</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Tool 1 -->
+            <div class="bg-white p-8 rounded-3xl border border-hanoi-gold/20 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-12 h-12 rounded-2xl bg-hanoi-gold/10 text-hanoi-gold flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-calculator"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-stone-800" data-i18n="tool1-title">越南盾即时换算</h3>
+                            <p class="text-xs text-stone-500" data-i18n="tool1-sub">实时计算，去掉3个零再除以3.5</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-500 mb-1" data-i18n="tool1-label">越南盾金额 (VND ₫)</label>
+                            <div class="relative">
+                                <input type="number" id="vndInput" value="100000" step="10000" oninput="convertCurrency()" 
+                                       class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-lg font-bold text-hanoi-darkteal focus:outline-none focus:border-hanoi-gold">
+                                <span class="absolute right-4 top-3.5 text-xs text-stone-400 font-semibold">₫</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-center my-2 text-hanoi-gold"><i class="fa-solid fa-arrow-down-up-across-line text-lg"></i></div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-hanoi-paper/50 p-3 rounded-xl border border-hanoi-gold/10">
+                                <span class="text-xs text-stone-500 block" data-i18n="tool1-cny">约合人民币 (CNY)</span>
+                                <span id="cnyOutput" class="text-xl font-bold text-hanoi-terracotta">¥ 28.5</span>
+                            </div>
+                            <div class="bg-hanoi-paper/50 p-3 rounded-xl border border-hanoi-gold/10">
+                                <span class="text-xs text-stone-500 block" data-i18n="tool1-usd">约合美元 (USD)</span>
+                                <span id="usdOutput" class="text-xl font-bold text-hanoi-darkteal">$ 3.9</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-stone-100 text-xs text-stone-400 flex items-center justify-between">
+                    <span data-i18n="tool1-tip">💡 快捷口诀：去掉末尾3个0，再除以3.5</span>
+                </div>
+            </div>
+
+            <!-- Tool 2 -->
+            <div class="bg-white p-8 rounded-3xl border border-hanoi-gold/20 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-12 h-12 rounded-2xl bg-hanoi-teal/10 text-hanoi-teal flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-stone-800" data-i18n="tool2-title">地道越南语生存卡</h3>
+                            <p class="text-xs text-stone-500" data-i18n="tool2-sub">点击播放发音 / 出示给司机会话</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3 max-h-[220px] overflow-y-auto pr-1 no-scrollbar" id="phrasesList">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-stone-100 text-xs text-stone-400">
+                    <span data-i18n="tool2-tip">📢 支持浏览器TTS朗读发音，也可以直接给店家看字</span>
+                </div>
+            </div>
+
+            <!-- Tool 3 -->
+            <div class="bg-gradient-to-br from-hanoi-teal to-hanoi-darkteal text-white p-8 rounded-3xl shadow-lg flex flex-col justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-12 h-12 rounded-2xl bg-white/10 text-hanoi-gold flex items-center justify-center text-xl backdrop-blur-md">
+                            <i class="fa-solid fa-arrows-spin"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-white" data-i18n="tool3-title">今天河内吃什么？</h3>
+                            <p class="text-xs text-stone-300" data-i18n="tool3-sub">选择困难症救星随机抽取</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 text-center border border-white/10 my-4 min-h-[140px] flex flex-col items-center justify-center">
+                        <div id="randomResultTitle" class="text-2xl font-bold font-serif-title text-hanoi-gold mb-1" data-i18n="tool3-default-title">点击按钮开始</div>
+                        <div id="randomResultSub" class="text-xs text-stone-200" data-i18n="tool3-default-sub">抽取你的下一餐美食路线</div>
+                    </div>
+                </div>
+
+                <button onclick="spinRandomFood()" class="relative z-10 w-full bg-hanoi-gold hover:bg-hanoi-ochre text-white font-bold py-3.5 rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-dice"></i>
+                    <span data-i18n="tool3-btn">随机决定吃啥</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section id="tips" class="bg-hanoi-coffee text-white py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-hanoi-gold font-semibold text-sm tracking-widest uppercase">Local Insider Guide</span>
+                <h2 class="text-3xl sm:text-4xl font-bold font-serif-title text-white mt-2" data-i18n="tips-title">河内旅行避坑与地道指南</h2>
+                <p class="text-stone-300 mt-3" data-i18n="tips-desc">第一次来河内必看的交通、过马路、打车与防坑秘籍。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="tipsGrid">
+                <!-- Rendered dynamically for translation -->
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-stone-900 text-stone-400 py-12 border-t border-stone-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:flex sm:justify-between sm:items-center">
+            <div class="mb-4 sm:mb-0">
+                <p class="text-sm">© 2026 Hanoi Travel Guide · <span data-i18n="footer-1">越夜越美丽 河内指南</span></p>
+                <p class="text-xs text-stone-500 mt-1" data-i18n="footer-2">愿你在古街的咖啡香与河粉汤气中，遇见最惬意的东南亚慢时光。</p>
+            </div>
+            <div class="flex justify-center space-x-6 text-lg">
+                <a href="#" class="hover:text-hanoi-gold transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" class="hover:text-hanoi-gold transition-colors"><i class="fa-brands fa-xiaohongshu"></i></a>
+                <a href="#" class="hover:text-hanoi-gold transition-colors"><i class="fa-solid fa-envelope"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="spotModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl border border-hanoi-gold/20 transform scale-95 transition-transform duration-300" id="spotModalContent">
+        </div>
+    </div>
+
+    <div id="favDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-6 bg-hanoi-paper border-b border-hanoi-gold/20 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-heart text-hanoi-terracotta text-xl"></i>
+                <h3 class="font-bold text-lg text-stone-800 font-serif-title" data-i18n="fav-title">我的河内收藏夹</h3>
+            </div>
+            <button onclick="toggleFavDrawer(false)" class="text-stone-400 hover:text-stone-700 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="favListContainer" class="p-6 flex-1 overflow-y-auto space-y-4"></div>
+        <div class="p-6 border-t border-stone-100 bg-stone-50">
+            <button onclick="clearAllFavorites()" class="w-full bg-stone-200 hover:bg-stone-300 text-stone-700 font-semibold py-2.5 rounded-xl text-sm transition-all" data-i18n="fav-clear">
+                清空收藏
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-hanoi-gold/30 flex items-center space-x-3 translate-y-20 opacity-0 transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-hanoi-gold text-lg" id="toastIcon"></i>
+        <span id="toastMessage" class="text-sm font-medium">Notification</span>
+    </div>
+
+    <script>
+        // Multi-language Configuration & Static Data
+        let currentLang = 'zh-CN'; 
+
+        const translations = {
+            'logo-sub': { 'zh-CN': '河内吃喝玩乐攻略', 'zh-TW': '河內吃喝玩樂攻略', 'en': 'Travel & Food Guide' },
+            'nav-1': { 'zh-CN': '探索精选', 'zh-TW': '探索精選', 'en': 'Discover' },
+            'nav-2': { 'zh-CN': '推荐行程', 'zh-TW': '推薦行程', 'en': 'Itinerary' },
+            'nav-3': { 'zh-CN': '旅行实用箱', 'zh-TW': '旅行實用箱', 'en': 'Toolkit' },
+            'nav-4': { 'zh-CN': '避坑指南', 'zh-TW': '避坑指南', 'en': 'Insider Tips' },
+            'btn-random': { 'zh-CN': '今天吃什么？', 'zh-TW': '今天吃什麼？', 'en': 'What to eat?' },
+            'hero-tag': { 'zh-CN': '千年古都 · 浪漫法式风情 · 街头美食天堂', 'zh-TW': '千年古都 · 浪漫法式風情 · 街頭美食天堂', 'en': 'Millennial Capital · French Romance · Street Food Haven' },
+            'hero-title-1': { 'zh-CN': '越夜越美丽', 'zh-TW': '越夜越美麗', 'en': 'Enchanting Nights' },
+            'hero-title-2': { 'zh-CN': '漫步河内', 'zh-TW': '漫步河內', 'en': 'Strolling Hanoi' },
+            'hero-desc': { 'zh-CN': '在三十六行街的迷宫中品尝一碗浓郁牛肉粉，于还剑湖畔抿一口鸡蛋咖啡，感受古老越南与法式浪漫交织的市井烟火。', 'zh-TW': '在三十六行街的迷宮中品嘗一碗濃郁牛肉粉，於還劍湖畔抿一口雞蛋咖啡，感受古老越南與法式浪漫交織的市井煙火。', 'en': 'Savor a bowl of rich beef pho in the maze of the Old Quarter, sip egg coffee by Hoan Kiem Lake, and feel the vibrant street life where ancient Vietnam meets French romance.' },
+            'stat-1': { 'zh-CN': '古街行当巷弄', 'zh-TW': '古街行當巷弄', 'en': 'Guild Streets' },
+            'stat-2': { 'zh-CN': '地道河粉均价 (~15元)', 'zh-TW': '地道河粉均價 (~15元)', 'en': 'Avg. Pho Price (~$2)' },
+            'stat-3': { 'zh-CN': '鸡蛋咖啡历史', 'zh-TW': '雞蛋咖啡歷史', 'en': 'Egg Coffee History' },
+            'stat-4': { 'zh-CN': '东南亚慢节奏之都', 'zh-TW': '東南亞慢節奏之都', 'en': 'Slow-paced Capital' },
+            'filter-title': { 'zh-CN': '河内吃喝住行全域探索', 'zh-TW': '河內吃喝住行全域探索', 'en': 'Comprehensive Hanoi Exploration' },
+            'filter-all': { 'zh-CN': '✨ 全部吃喝住行', 'zh-TW': '✨ 全部', 'en': '✨ All Experiences' },
+            'filter-food': { 'zh-CN': '🍜 地道美食', 'zh-TW': '🍜 地道美食', 'en': '🍜 Local Food' },
+            'filter-coffee': { 'zh-CN': '☕ 咖啡甜品', 'zh-TW': '☕ 咖啡甜品', 'en': '☕ Cafe & Dessert' },
+            'filter-stay': { 'zh-CN': '🏨 奢华与精品住宿', 'zh-TW': '🏨 奢華與精品住宿', 'en': '🏨 Luxury & Boutique Stays' },
+            'filter-sight': { 'zh-CN': '🏛️ 景点打卡', 'zh-TW': '🏛️ 景點打卡', 'en': '🏛️ Attractions' },
+            'filter-transport': { 'zh-CN': '🚕 交通与出行', 'zh-TW': '🚕 交通與出行', 'en': '🚕 Transport' },
+            'filter-night': { 'zh-CN': '🍺 嗨晚夜生活', 'zh-TW': '🍺 嗨晚夜生活', 'en': '🍺 Nightlife' },
+            'itinerary-title': { 'zh-CN': '河内 3 天 2 夜经典行程路线', 'zh-TW': '河內 3 天 2 夜經典行程路線', 'en': 'Classic 3 Days 2 Nights Itinerary' },
+            'itinerary-desc': { 'zh-CN': '精心打磨的最佳游览顺序，高效穿梭古街巷弄与法式建筑之间，不走回头路。', 'zh-TW': '精心打磨的最佳遊覽順序，高效穿梭古街巷弄與法式建築之間，不走回頭路。', 'en': 'Carefully crafted routing to explore the Old Quarter and French architecture without backtracking.' },
+            'day-1': { 'zh-CN': 'DAY 1 · 古街人文与美食', 'zh-TW': 'DAY 1 · 古街人文與美食', 'en': 'DAY 1 · Old Quarter & Food' },
+            'day-2': { 'zh-CN': 'DAY 2 · 法式优雅与西湖', 'zh-TW': 'DAY 2 · 法式優雅與西湖', 'en': 'DAY 2 · French Elegance & West Lake' },
+            'day-3': { 'zh-CN': 'DAY 3 · 隐秘巷弄与夜生活', 'zh-TW': 'DAY 3 · 隱秘巷弄與夜生活', 'en': 'DAY 3 · Hidden Alleys & Nightlife' },
+            'toolkit-title': { 'zh-CN': '河内随身助手工具箱', 'zh-TW': '河內隨身助手工具箱', 'en': 'Hanoi Travel Toolkit' },
+            'toolkit-desc': { 'zh-CN': '方便即时换算消费、快速用越南语交流与解决选择困难症。', 'zh-TW': '方便即時換算消費、快速用越南語交流與解決選擇困難症。', 'en': 'Quickly convert currency, speak basic Vietnamese, and solve your "what to eat" dilemma.' },
+            'tool1-title': { 'zh-CN': '越南盾即时换算', 'zh-TW': '越南盾即時換算', 'en': 'VND Currency Converter' },
+            'tool1-sub': { 'zh-CN': '实时计算，去掉3个零再除以3.5', 'zh-TW': '實時計算，去掉3個零再除以3.5', 'en': 'Real-time quick conversion' },
+            'tool1-label': { 'zh-CN': '越南盾金额 (VND ₫)', 'zh-TW': '越南盾金額 (VND ₫)', 'en': 'Amount in VND (₫)' },
+            'tool1-cny': { 'zh-CN': '约合人民币 (CNY)', 'zh-TW': '約合人民幣 (CNY)', 'en': 'Approx. CNY' },
+            'tool1-usd': { 'zh-CN': '约合美元 (USD)', 'zh-TW': '約合美元 (USD)', 'en': 'Approx. USD' },
+            'tool1-tip': { 'zh-CN': '💡 快捷口诀：去掉末尾3个0，再除以3.5', 'zh-TW': '💡 快捷口訣：去掉末尾3個0，再除以3.5', 'en': '💡 Quick math: Remove 3 zeros, divide by 25 for USD.' },
+            'tool2-title': { 'zh-CN': '地道越南语生存卡', 'zh-TW': '地道越南語生存卡', 'en': 'Vietnamese Survival Phrases' },
+            'tool2-sub': { 'zh-CN': '点击播放发音 / 出示给司机会话', 'zh-TW': '點擊播放發音 / 出示給司機會話', 'en': 'Tap to play audio / Show to drivers' },
+            'tool2-tip': { 'zh-CN': '📢 支持浏览器TTS朗读发音，也可以直接给店家看字', 'zh-TW': '📢 支持瀏覽器TTS朗讀發音，也可以直接給店家看字', 'en': '📢 Uses browser TTS for audio. You can also just show the text.' },
+            'tool3-title': { 'zh-CN': '今天河内吃什么？', 'zh-TW': '今天河內吃什麼？', 'en': 'What to eat today?' },
+            'tool3-sub': { 'zh-CN': '选择困难症救星随机抽取', 'zh-TW': '選擇困難症救星隨機抽取', 'en': 'Random picker for your meals' },
+            'tool3-default-title': { 'zh-CN': '点击按钮开始', 'zh-TW': '點擊按鈕開始', 'en': 'Click to Start' },
+            'tool3-default-sub': { 'zh-CN': '抽取你的下一餐美食路线', 'zh-TW': '抽取你的下一餐美食路線', 'en': 'Draw your next culinary destination' },
+            'tool3-btn': { 'zh-CN': '随机决定吃啥', 'zh-TW': '隨機決定吃啥', 'en': 'Spin the Wheel' },
+            'tips-title': { 'zh-CN': '河内旅行避坑与地道指南', 'zh-TW': '河內旅行避坑與地道指南', 'en': 'Insider Tips & Tourist Traps' },
+            'tips-desc': { 'zh-CN': '第一次来河内必看的交通、过马路、打车与防坑秘籍。', 'zh-TW': '第一次來河內必看的交通、過馬路、打車與防坑秘籍。', 'en': 'Essential guides on traffic, road crossing, apps, and scams for first-timers.' },
+            'fav-title': { 'zh-CN': '我的河内收藏夹', 'zh-TW': '我的河內收藏夾', 'en': 'My Hanoi Favorites' },
+            'fav-clear': { 'zh-CN': '清空收藏', 'zh-TW': '清空收藏', 'en': 'Clear All' },
+            'footer-1': { 'zh-CN': '越夜越美丽 河内指南', 'zh-TW': '越夜越美麗 河內指南', 'en': 'Enchanting Nights Hanoi Guide' },
+            'footer-2': { 'zh-CN': '愿你在古街的咖啡香与河粉汤气中，遇见最惬意的东南亚慢时光。', 'zh-TW': '願你在古街的咖啡香與河粉湯氣中，遇見最愜意的東南亞慢時光。', 'en': 'May you find the most relaxing Southeast Asian moments amidst the coffee aroma and pho broth of the Old Quarter.' }
+        };
+
+        const staticTipsData = [
+            {
+                icon: 'fa-motorcycle',
+                title: { 'zh-CN': '过马路的艺术', 'zh-TW': '過馬路的藝術', 'en': 'The Art of Crossing' },
+                desc: { 'zh-CN': '河内摩托车如潮水！切记：<strong>匀速向前走，千万不要突然停下或后退</strong>。骑士会根据你的移动轨迹自行避开你。', 'zh-TW': '河內摩托車如潮水！切記：<strong>勻速向前走，千萬不要突然停下或後退</strong>。騎士會根據你的移動軌跡自行避開你。', 'en': 'Motorbikes are everywhere! Rule #1: <strong>Walk steadily forward, NEVER stop abruptly or step back.</strong> Drivers will naturally navigate around you.' }
+            },
+            {
+                icon: 'fa-taxi',
+                title: { 'zh-CN': '交通打车软件', 'zh-TW': '交通打車軟件', 'en': 'Ride-hailing Apps' },
+                desc: { 'zh-CN': '强烈推荐下载 <strong>Grab</strong> 或 <strong>Xanh SM</strong>（绿色电动出租车）。明码标价，避免黑出租绕路或乱要价。', 'zh-TW': '強烈推薦下載 <strong>Grab</strong> 或 <strong>Xanh SM</strong>（綠色電動出租車）。明碼標價，避免黑出租繞路或亂要價。', 'en': 'Highly recommend downloading <strong>Grab</strong> or <strong>Xanh SM</strong> (green electric taxis). Fixed prices prevent scams and overcharging.' }
+            },
+            {
+                icon: 'fa-shoe-prints',
+                title: { 'zh-CN': '街头擦鞋与椰子摊', 'zh-TW': '街頭擦鞋與椰子攤', 'en': 'Shoe Shine & Coconut Scams' },
+                desc: { 'zh-CN': '古街若有人热情强行帮你擦鞋或把椰子担子搭在你肩上拍照，事后会索要高价。礼貌摇手说“No”即可。', 'zh-TW': '古街若有人熱情強行幫你擦鞋或把椰子擔子搭在你肩上拍照，事後會索要高價。禮貌搖手說“No”即可。', 'en': 'If someone tries to forcefully shine your shoes or puts a coconut basket on your shoulder for a photo, they will demand high payment later. Just smile and say "No".' }
+            },
+            {
+                icon: 'fa-sim-card',
+                title: { 'zh-CN': '网络与小费文化', 'zh-TW': '網絡與小費文化', 'en': 'SIM Cards & Tipping' },
+                desc: { 'zh-CN': '机场可直接办 Viettel 4G卡。越南并非严格小费国，但满意服务可留 20,000₫ (~6元) 零钱作为谢意。', 'zh-TW': '機場可直接辦 Viettel 4G卡。越南並非嚴格小費國，但滿意服務可留 20,000₫ (~6元) 零錢作為謝意。', 'en': 'Get a Viettel 4G SIM at the airport. Vietnam is not a strict tipping culture, but leaving a 20,000₫ (~$1) tip for good service is appreciated.' }
+            }
+        ];
+
+        const spotsData = [
+            {
+                id: 'pho-1', category: 'food', rating: 4.8, reviews: 3200, price: '55,000₫ - 85,000₫',
+                title: 'Phở Gia Truyền Bát Đàn',
+                subtitle: { 'zh-CN': '百年老店 · 传统牛肉河粉', 'zh-TW': '百年老店 · 傳統牛肉河粉', 'en': 'Century-old · Traditional Beef Pho' },
+                image: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=800&q=80',
+                fallbackImage: 'https://placehold.co/800x600/451A03/FFF?text=Vietnamese+Pho',
+                address: '49P. Bát Đàn, Cửa Đông, Hoàn Kiếm, Hà Nội',
+                time: '06:00 - 10:00, 18:00 - 20:30',
+                desc: {
+                    'zh-CN': '河内知名度最高的高汤牛肉粉之一！每天早晨排长龙。老式铜锅慢炖十余小时的牛骨清汤，牛肉鲜嫩，配上生姜与新鲜九层塔，地道老河内风味。',
+                    'zh-TW': '河內知名度最高的高湯牛肉粉之一！每天早晨排長龍。老式銅鍋慢燉十餘小時的牛骨清湯，牛肉鮮嫩，配上生薑與新鮮九層塔，地道老河內風味。',
+                    'en': 'One of Hanoi\'s most famous beef pho! Slow-simmered bone broth for over 10 hours in a traditional copper pot. Tender beef, ginger, and fresh basil create an authentic Old Hanoi flavor.'
+                },
+                tags: {
+                    'zh-CN': ['米其林必比登推荐', '必吃早餐', '古街牛肉粉'],
+                    'zh-TW': ['米其林必比登推薦', '必吃早餐', '古街牛肉粉'],
+                    'en': ['Michelin Bib Gourmand', 'Must-eat Breakfast', 'Old Quarter Pho']
+                },
+                tips: {
+                    'zh-CN': '排队需要先付款再自助端粉，建议加一份油条 (Quẩy) 蘸汤吃！',
+                    'zh-TW': '排隊需要先付款再自助端粉，建議加一份油條 (Quẩy) 蘸湯吃！',
+                    'en': 'Pay first, then self-serve. Highly recommend adding a side of fried dough sticks (Quẩy) to dip in the broth!'
+                }
+            },
+            {
+                id: 'buncha-1', category: 'food', rating: 4.7, reviews: 2800, price: '60,000₫ - 90,000₫',
+                title: 'Bún Chả Hương Liên',
+                subtitle: { 'zh-CN': '奥巴马同款 · 炭烤猪肉米粉', 'zh-TW': '奧巴馬同款 · 炭烤豬肉米粉', 'en': 'Obama\'s Choice · Bun Cha' },
+                image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80',
+                fallbackImage: 'https://placehold.co/800x600/C2410C/FFF?text=Bun+Cha',
+                address: '24 Lê Văn Hưu, Phan Chu Trinh, Hai Bà Trưng, Hà Nội',
+                time: '08:00 - 20:30',
+                desc: {
+                    'zh-CN': '美国前总统奥巴马与厨神安东尼·波登曾亲临的烤肉米粉店！炭火烤制的猪肉饼浸在酸甜适口的鱼露高汤中，配上冷米粉与新鲜香菜。',
+                    'zh-TW': '美國前總統奧巴馬與廚神安東尼·波登曾親臨的烤肉米粉店！炭火烤製的豬肉餅浸在酸甜適口的魚露高湯中，配上冷米粉與新鮮香菜。',
+                    'en': 'The exact restaurant visited by Barack Obama and Anthony Bourdain! Charcoal-grilled pork patties in a sweet-and-sour fish sauce broth, served with cold rice noodles and fresh herbs.'
+                },
+                tags: {
+                    'zh-CN': ['名人打卡', '炭烤香气', '传统名吃'],
+                    'zh-TW': ['名人打卡', '炭烤香氣', '傳統名吃'],
+                    'en': ['Famous Spot', 'Charcoal Grill', 'Traditional Dish']
+                },
+                tips: {
+                    'zh-CN': '直接点一份 "Combo Obama"（烤肉米粉+炸海鲜春卷+越南啤酒）。',
+                    'zh-TW': '直接點一份 "Combo Obama"（烤肉米粉+炸海鮮春卷+越南啤酒）。',
+                    'en': 'Just order the "Combo Obama" (Bun Cha + Fried Seafood Spring Roll + Hanoi Beer).'
+                }
+            },
+            {
+                id: 'egg-coffee-1', category: 'coffee', rating: 4.9, reviews: 4500, price: '35,000₫',
+                title: 'Giảng Cà Phê',
+                subtitle: { 'zh-CN': '1946创始店 · 经典蛋黄咖啡', 'zh-TW': '1946創始店 · 經典蛋黃咖啡', 'en': 'Original 1946 · Classic Egg Coffee' },
+                image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
+                fallbackImage: 'https://placehold.co/800x600/D97706/FFF?text=Egg+Coffee',
+                address: '39 Nguyễn Hữu Huân, Lý Thái Tổ, Hoàn Kiếm, Hà Nội',
+                time: '07:00 - 22:30',
+                desc: {
+                    'zh-CN': '1946年创办的蛋黄咖啡发源地。将打发的蛋黄奶霜与浓烈越南罗布斯塔咖啡结合，口感顺滑如提拉米苏，甜而不腻，香浓丝滑。',
+                    'zh-TW': '1946年創辦的蛋黃咖啡發源地。將打發的蛋黃奶霜與濃烈越南羅布斯塔咖啡結合，口感順滑如提拉米蘇，甜而不膩，香濃絲滑。',
+                    'en': 'The birthplace of egg coffee, founded in 1946. Whipped egg yolk cream combined with strong Robusta coffee creates a tiramisu-like, rich and silky texture.'
+                },
+                tags: {
+                    'zh-CN': ['1946创始', '地道老字号', '特色饮品'],
+                    'zh-TW': ['1946創始', '地道老字號', '特色飲品'],
+                    'en': ['1946 Original', 'Heritage', 'Signature Drink']
+                },
+                tips: {
+                    'zh-CN': '入口隐藏在窄巷中，顺着楼梯上二楼别有洞天。热蛋咖啡最经典！',
+                    'zh-TW': '入口隱藏在窄巷中，順著樓梯上二樓別有洞天。熱蛋咖啡最經典！',
+                    'en': 'The entrance is hidden in a narrow alley; walk up the stairs to the 2nd floor. Hot egg coffee is the best!'
+                }
+            },
+            {
+                id: 'stay-1', category: 'stay', rating: 4.9, reviews: 1800, price: '¥2,200 - ¥4,500 /night',
+                title: 'Sofitel Legend Metropole Hanoi',
+                subtitle: { 'zh-CN': '百年法式传奇奢华酒店', 'zh-TW': '百年法式傳奇奢華酒店', 'en': 'Century-old French Luxury Hotel' },
+                image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
+                fallbackImage: 'https://placehold.co/800x600/451A03/FFF?text=Sofitel+Metropole',
+                address: '15 P. Ngô Quyền, Tràng Tiền, Hoàn Kiếm, Hà Nội',
+                time: '24小时入住 / 24h Reception',
+                desc: {
+                    'zh-CN': '建于1901年的河内皇冠明珠，曾接待卓别林、英女王与多国元首。纯正法式殖民地建筑风，拥有传奇的防空洞酒廊与地下历史走廊。',
+                    'zh-TW': '建於1901年的河內皇冠明珠，曾接待卓別林、英女王與多國元首。純正法式殖民地建築風，擁有傳奇的防空洞酒廊與地下歷史走廊。',
+                    'en': 'Built in 1901, this crown jewel of Hanoi has hosted Charlie Chaplin, the Queen, and heads of state. Pure French colonial architecture with a legendary bomb shelter tour.'
+                },
+                tags: {
+                    'zh-CN': ['百年历史', '极致法式奢华', '地标住宿'],
+                    'zh-TW': ['百年歷史', '極致法式奢華', '地標住宿'],
+                    'en': ['Historic', 'French Luxury', 'Landmark Hotel']
+                },
+                tips: {
+                    'zh-CN': '住客可免费预约参加酒店专属的“地下防空洞历史之旅”导览。',
+                    'zh-TW': '住客可免費預約參加酒店專屬的“地下防空洞歷史之旅”導覽。',
+                    'en': 'Guests can book a free exclusive "Path of History & Bomb Shelter" tour.'
+                }
+            },
+            {
+                id: 'sight-1', category: 'sight', rating: 4.8, reviews: 6200, price: '30,000₫',
+                title: 'Hoàn Kiếm Lake & Ngọc Sơn Temple',
+                subtitle: { 'zh-CN': '还剑湖 & 玉山祠', 'zh-TW': '還劍湖 & 玉山祠', 'en': 'Hoan Kiem Lake & Ngoc Son Temple' },
+                image: 'https://images.unsplash.com/photo-1555921015-5532091f6026?auto=format&fit=crop&w=800&q=80',
+                fallbackImage: 'https://placehold.co/800x600/0F5132/FFF?text=Hoan+Kiem+Lake',
+                address: 'Hoàn Kiếm, Hà Nội',
+                time: '全天开放 / Open all day (Temple: 08:00-18:00)',
+                desc: {
+                    'zh-CN': '河内的心脏与灵魂。清晨有当地人在此晨练太极，夜晚红色的栖旭桥点亮湖面，浪漫至极。',
+                    'zh-TW': '河內的心臟與靈魂。清晨有當地人在此晨練太極，夜晚紅色的棲旭橋點亮湖面，浪漫至極。',
+                    'en': 'The heart and soul of Hanoi. Locals practice Tai Chi in the morning, and the iconic red Huc Bridge lights up beautifully at night.'
+                },
+                tags: {
+                    'zh-CN': ['地标景观', '湖畔漫步', '市中心'],
+                    'zh-TW': ['地標景觀', '湖畔漫步', '市中心'],
+                    'en': ['Landmark', 'Lake Walk', 'City Center']
+                },
+                tips: {
+                    'zh-CN': '每逢周末晚上，还剑湖四周会划为步行街，有街头音乐与传统民间游戏。',
+                    'zh-TW': '每逢週末晚上，還劍湖四周會劃為步行街，有街頭音樂與傳統民間遊戲。',
+                    'en': 'On weekend evenings, the lake area becomes a pedestrian zone with live music and traditional games.'
+                }
+            },
+            {
+                id: 'night-1', category: 'night', rating: 4.6, reviews: 5100, price: '15,000₫ / beer',
+                title: 'Tạ Hiện Beer Street',
+                subtitle: { 'zh-CN': '谢现啤酒街 · 不夜城狂欢', 'zh-TW': '謝現啤酒街 · 不夜城狂歡', 'en': 'Ta Hien Beer Street' },
+                image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
+                fallbackImage: 'https://placehold.co/800x600/C2410C/FFF?text=Ta+Hien+Beer+Street',
+                address: 'Tạ Hiện, Hàng Buồm, Hoàn Kiếm, Hà Nội',
+                time: '18:00 - 深夜 02:00',
+                desc: {
+                    'zh-CN': '河内最火爆的夜生活集聚地！整条街坐满了坐在矮塑料凳上喝着鲜啤酒 (Bia Hơi)的各国游客与青年。',
+                    'zh-TW': '河內最火爆的夜生活集聚地！整條街坐滿了坐在矮塑料凳上喝著鮮啤酒 (Bia Hơi)的各國遊客與青年。',
+                    'en': 'The most bustling nightlife spot! The street is packed with tiny plastic stools, locals, and tourists enjoying fresh draft beer (Bia Hoi).'
+                },
+                tags: {
+                    'zh-CN': ['夜生活', '街头鲜啤酒', '氛围感爆棚'],
+                    'zh-TW': ['夜生活', '街頭鮮啤酒', '氛圍感爆棚'],
+                    'en': ['Nightlife', 'Fresh Beer', 'Vibrant Vibe']
+                },
+                tips: {
+                    'zh-CN': '尝尝本地廉价鲜啤酒 Bia Hơi，爽口解腻，顺便感受超嗨氛围。',
+                    'zh-TW': '嚐嚐本地廉價鮮啤酒 Bia Hơi，爽口解膩，順便感受超嗨氛圍。',
+                    'en': 'Try the local fresh beer "Bia Hoi", it is light, cheap, and perfect for the chaotic atmosphere.'
+                }
+            }
+        ];
+
+        const phrasesData = [
+            { vi: 'Xin chào', cn: { 'zh-CN': '你好', 'zh-TW': '你好', 'en': 'Hello' }, phonetic: { 'zh-CN': '心 潮', 'zh-TW': '心 潮', 'en': 'Sin chow' } },
+            { vi: 'Cảm ơn', cn: { 'zh-CN': '谢谢', 'zh-TW': '謝謝', 'en': 'Thank you' }, phonetic: { 'zh-CN': '感 恩', 'zh-TW': '感 恩', 'en': 'Gam un' } },
+            { vi: 'Bao nhiêu tiền?', cn: { 'zh-CN': '多少钱？', 'zh-TW': '多少錢？', 'en': 'How much?' }, phonetic: { 'zh-CN': '包 纽 甜', 'zh-TW': '包 紐 甜', 'en': 'Bow nyew tee-en' } },
+            { vi: 'Tính tiền', cn: { 'zh-CN': '买单结账', 'zh-TW': '買單結賬', 'en': 'Bill please' }, phonetic: { 'zh-CN': '顶 甜', 'zh-TW': '頂 甜', 'en': 'Din tee-en' } },
+            { vi: 'Không cay', cn: { 'zh-CN': '不要辣', 'zh-TW': '不要辣', 'en': 'No spicy' }, phonetic: { 'zh-CN': '空 该', 'zh-TW': '空 該', 'en': 'Khong kay' } }
+        ];
+
+        const itineraryData = {
+            1: [
+                { time: '08:00', title: { 'zh-CN': '地道晨光 · 享用 Phở', 'zh-TW': '地道晨光 · 享用 Phở', 'en': 'Morning · Authentic Pho' }, desc: { 'zh-CN': '在古街享用热气腾腾的古法高汤牛肉河粉。', 'zh-TW': '在古街享用熱氣騰騰的古法高湯牛肉河粉。', 'en': 'Enjoy a steaming bowl of traditional beef pho in the Old Quarter.' } },
+                { time: '09:30', title: { 'zh-CN': '漫步还剑湖 & 玉山祠', 'zh-TW': '漫步還劍湖 & 玉山祠', 'en': 'Walk Hoan Kiem Lake' }, desc: { 'zh-CN': '穿过红色栖旭桥，感受河内市中心的宁静。', 'zh-TW': '穿過紅色棲旭橋，感受河內市中心的寧靜。', 'en': 'Cross the red bridge and feel the tranquility of Hanoi\'s center.' } },
+                { time: '11:30', title: { 'zh-CN': '午餐 · Bún Chả 烤肉粉', 'zh-TW': '午餐 · Bún Chả 烤肉粉', 'en': 'Lunch · Bun Cha' }, desc: { 'zh-CN': '品尝奥巴马同款酸甜高汤里的炭烤猪肉饼与鲜米粉。', 'zh-TW': '品嘗奧巴馬同款酸甜高湯裡的炭烤豬肉餅與鮮米粉。', 'en': 'Taste the charcoal-grilled pork and noodles in sweet/sour broth.' } },
+                { time: '14:00', title: { 'zh-CN': '探秘创始店 鸡蛋咖啡', 'zh-TW': '探秘創始店 雞蛋咖啡', 'en': 'Discover Egg Coffee' }, desc: { 'zh-CN': '品尝一杯口感如提拉米苏般绵密的鸡蛋咖啡。', 'zh-TW': '品嘗一杯口感如提拉米蘇般綿密的雞蛋咖啡。', 'en': 'Sip a creamy, tiramisu-like egg coffee at the original store.' } },
+                { time: '19:30', title: { 'zh-CN': '夜生活 · 啤酒街欢聚', 'zh-TW': '夜生活 · 啤酒街歡聚', 'en': 'Nightlife · Beer Street' }, desc: { 'zh-CN': '喝着本地鲜啤酒，感受全球旅人的狂欢。', 'zh-TW': '喝著本地鮮啤酒，感受全球旅人的狂歡。', 'en': 'Drink fresh draft beer on tiny stools amidst global travelers.' } }
+            ],
+            2: [
+                { time: '08:30', title: { 'zh-CN': '法式清晨 · 脆皮法包', 'zh-TW': '法式清晨 · 脆皮法包', 'en': 'Morning · Banh Mi' }, desc: { 'zh-CN': '以一份刚出炉的丰富馅料越南法包开启美好一天。', 'zh-TW': '以一份剛出爐的豐富餡料越南法包開啟美好一天。', 'en': 'Start the day with a crispy, fully-loaded Vietnamese baguette.' } },
+                { time: '10:00', title: { 'zh-CN': '百年法式老宅与大教堂', 'zh-TW': '百年法式老宅與大教堂', 'en': 'French Architecture' }, desc: { 'zh-CN': '感受印度支那风情的奢华历史流转，拍照非常出片。', 'zh-TW': '感受印度支那風情的奢華歷史流轉，拍照非常出片。', 'en': 'Experience Indochina\'s luxury history, great for photos.' } },
+                { time: '15:00', title: { 'zh-CN': '前往西湖 (Tây Hồ)', 'zh-TW': '前往西湖 (Tây Hồ)', 'en': 'West Lake Visit' }, desc: { 'zh-CN': '河内最大的湖泊，参观屹立湖畔千年历史的镇国寺。', 'zh-TW': '河內最大的湖泊，參觀屹立湖畔千年歷史的鎮國寺。', 'en': 'Visit Hanoi\'s largest lake and the millennial Tran Quoc Pagoda.' } }
+            ],
+            3: [
+                { time: '11:00', title: { 'zh-CN': '河内火车街惊险体验', 'zh-TW': '河內火車街驚險體驗', 'en': 'Train Street Experience' }, desc: { 'zh-CN': '紧靠着铁轨喝一杯椰子咖啡，近距离感受火车驶过。', 'zh-TW': '緊靠著鐵軌喝一杯椰子咖啡，近距離感受火車駛過。', 'en': 'Drink coconut coffee inches away from the passing train.' } },
+                { time: '13:00', title: { 'zh-CN': '同春市场伴手礼采买', 'zh-TW': '同春市場伴手禮採買', 'en': 'Dong Xuan Market' }, desc: { 'zh-CN': '选购越南腰果、咖啡豆、干果与传统手工丝绸。', 'zh-TW': '選購越南腰果、咖啡豆、乾果與傳統手工絲綢。', 'en': 'Buy cashews, coffee beans, and traditional silk souvenirs.' } },
+                { time: '16:00', title: { 'zh-CN': '搭乘快线前往机场', 'zh-TW': '搭乘快線前往機場', 'en': 'Head to Airport' }, desc: { 'zh-CN': '方便高效返回内排机场，结束浪漫愉快的河内之旅。', 'zh-TW': '方便高效返回內排機場，結束浪漫愉快的河內之旅。', 'en': 'Efficiently return to Noi Bai Airport, concluding your trip.' } }
+            ]
+        };
+
+        let favorites = JSON.parse(localStorage.getItem('hanoi_favs')) || [];
+        let currentCategory = 'all';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTranslations();
+            renderTips();
+            renderSpots(spotsData);
+            renderPhrases();
+            switchDay(1);
+            updateFavBadge();
+            convertCurrency();
+        });
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            applyTranslations();
+            renderTips();
+            filterCategory(currentCategory); // Re-renders spots
+            switchDay(1); // Re-renders itinerary
+            renderPhrases();
+            renderFavList();
+        }
+
+        function applyTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[key] && translations[key][currentLang]) {
+                    el.innerHTML = translations[key][currentLang];
+                }
+            });
+        }
+
+        function getCategoryBadge(cat) {
+            const keys = {
+                food: 'filter-food', coffee: 'filter-coffee', stay: 'filter-stay',
+                sight: 'filter-sight', transport: 'filter-transport', night: 'filter-night'
+            };
+            return translations[keys[cat]] ? translations[keys[cat]][currentLang] : translations['filter-all'][currentLang];
+        }
+
+        function filterCategory(cat, event) {
+            currentCategory = cat;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-hanoi-teal', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-white', 'text-stone-600');
+            });
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.remove('bg-white', 'text-stone-600');
+                event.currentTarget.classList.add('bg-hanoi-teal', 'text-white', 'shadow-sm');
+            }
+
+            let filtered = currentCategory === 'all' ? spotsData : spotsData.filter(s => s.category === currentCategory);
+            renderSpots(filtered);
+        }
+
+        function renderTips() {
+            const grid = document.getElementById('tipsGrid');
+            grid.innerHTML = staticTipsData.map(tip => `
+                <div class="bg-white/5 border border-white/10 p-6 rounded-2xl hover:bg-white/10 transition-all">
+                    <div class="w-10 h-10 rounded-xl bg-hanoi-gold/20 text-hanoi-gold flex items-center justify-center text-lg mb-4">
+                        <i class="fa-solid ${tip.icon}"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-hanoi-gold mb-2">${tip.title[currentLang]}</h3>
+                    <p class="text-stone-300 text-sm leading-relaxed">${tip.desc[currentLang]}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderSpots(items) {
+            const grid = document.getElementById('spotsGrid');
+            const emptyText = currentLang === 'en' ? 'No items found.' : (currentLang === 'zh-TW' ? '暫無相關地點' : '暂无相关地点');
+            const btnText = currentLang === 'en' ? 'View Details' : (currentLang === 'zh-TW' ? '查看全域地道攻略' : '查看全域地道攻略');
+            
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 bg-white/80 rounded-3xl border border-dashed border-hanoi-gold/40 p-8 shadow-sm">
+                        <i class="fa-solid fa-compass text-5xl mb-4 text-hanoi-gold"></i>
+                        <h3 class="font-bold text-xl text-stone-800 mb-2 font-serif-title">${emptyText}</h3>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = items.map(spot => {
+                const isFav = favorites.includes(spot.id);
+                return `
+                    <div class="bg-white rounded-3xl overflow-hidden border border-hanoi-gold/15 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group">
+                        <div class="relative h-52 overflow-hidden bg-stone-100">
+                            <img src="${spot.image}" alt="${spot.title}" onerror="this.src='${spot.fallbackImage}';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-3 left-3 bg-stone-900/80 backdrop-blur-md text-hanoi-cream text-xs px-3 py-1 rounded-full font-semibold border border-white/10">
+                                ${getCategoryBadge(spot.category)}
+                            </div>
+                            <button onclick="toggleFavorite('${spot.id}', event)" class="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/80 backdrop-blur-md text-stone-700 hover:text-hanoi-terracotta flex items-center justify-center shadow-md transition-all z-10">
+                                <i class="${isFav ? 'fa-solid text-hanoi-terracotta' : 'fa-regular'} fa-heart text-lg"></i>
+                            </button>
+                            <div class="absolute bottom-3 left-3 bg-stone-900/70 backdrop-blur-md text-white text-xs px-3 py-1 rounded-full flex items-center space-x-1">
+                                <i class="fa-solid fa-star text-hanoi-gold"></i><span class="font-bold">${spot.rating}</span><span class="text-stone-300">(${spot.reviews})</span>
+                            </div>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex flex-wrap gap-1.5 mb-2">
+                                    ${spot.tags[currentLang].map(t => `<span class="bg-hanoi-paper text-hanoi-ochre text-[11px] font-semibold px-2.5 py-0.5 rounded-md">${t}</span>`).join('')}
+                                </div>
+                                <h3 class="font-bold text-xl text-stone-900 font-serif-title group-hover:text-hanoi-gold transition-colors">${spot.title}</h3>
+                                <p class="text-xs text-hanoi-gold font-medium mb-3">${spot.subtitle[currentLang]}</p>
+                                <p class="text-stone-600 text-sm line-clamp-2 mb-4 leading-relaxed">${spot.desc[currentLang]}</p>
+                            </div>
+                            <div>
+                                <div class="flex items-center text-xs text-stone-500 mb-4 font-medium">
+                                    <i class="fa-solid fa-tag text-hanoi-terracotta mr-1.5"></i><span>${spot.price}</span>
+                                </div>
+                                <button onclick="openSpotModal('${spot.id}')" class="w-full bg-hanoi-cream hover:bg-hanoi-gold hover:text-white text-hanoi-darkteal border border-hanoi-gold/30 font-semibold py-2.5 rounded-xl text-sm transition-all flex items-center justify-center space-x-2">
+                                    <span>${btnText}</span><i class="fa-solid fa-arrow-right text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openSpotModal(id) {
+            const spot = spotsData.find(s => s.id === id);
+            if (!spot) return;
+
+            const modal = document.getElementById('spotModal');
+            const content = document.getElementById('spotModalContent');
+            const isFav = favorites.includes(spot.id);
+            
+            const labels = {
+                desc: currentLang === 'en' ? 'Overview' : (currentLang === 'zh-TW' ? '特色全景簡介' : '特色全景简介'),
+                addr: currentLang === 'en' ? 'Address (Show to driver):' : (currentLang === 'zh-TW' ? '地址 (可直接出示給Grab司機):' : '地址 (可直接出示给Grab司机):'),
+                time: currentLang === 'en' ? 'Hours:' : (currentLang === 'zh-TW' ? '營業時間:' : '营业时间:'),
+                price: currentLang === 'en' ? 'Est. Budget:' : (currentLang === 'zh-TW' ? '參考預算:' : '参考预算:'),
+                tip: currentLang === 'en' ? 'Insider Tip:' : (currentLang === 'zh-TW' ? '老客避坑 / 地道攻略:' : '老客避坑 / 地道攻略 Tip:'),
+                fav: isFav ? (currentLang === 'en' ? 'Saved' : '已在收藏夹') : (currentLang === 'en' ? 'Save' : '加入行程'),
+                close: currentLang === 'en' ? 'Close' : '关 闭'
+            };
+
+            content.innerHTML = `
+                <div class="relative h-64 sm:h-72 bg-stone-900">
+                    <img src="${spot.image}" alt="${spot.title}" onerror="this.src='${spot.fallbackImage}';" class="w-full h-full object-cover opacity-90">
+                    <button onclick="closeSpotModal()" class="absolute top-4 right-4 w-9 h-9 bg-black/50 hover:bg-black text-white rounded-full flex items-center justify-center text-lg transition-all z-10">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <div class="absolute bottom-4 left-4 right-4 text-white">
+                        <span class="bg-hanoi-gold text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">${getCategoryBadge(spot.category)}</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold font-serif-title">${spot.title}</h2>
+                        <p class="text-stone-200 text-sm font-medium">${spot.subtitle[currentLang]}</p>
+                    </div>
+                </div>
+                <div class="p-6 sm:p-8 max-h-[60vh] overflow-y-auto space-y-6">
+                    <div>
+                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">${labels.desc}</h4>
+                        <p class="text-stone-700 leading-relaxed text-sm sm:text-base">${spot.desc[currentLang]}</p>
+                    </div>
+                    <div class="bg-hanoi-paper/60 p-4 rounded-2xl border border-hanoi-gold/20 space-y-3 text-sm">
+                        <div class="flex items-start space-x-3">
+                            <i class="fa-solid fa-location-dot text-hanoi-terracotta mt-1"></i>
+                            <div>
+                                <span class="font-bold text-stone-800 block">${labels.addr}</span>
+                                <span class="text-stone-600 select-all font-mono text-xs bg-white px-2 py-1 rounded border border-stone-200 inline-block mt-1">${spot.address}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3"><i class="fa-solid fa-clock text-hanoi-gold"></i><div><span class="font-bold text-stone-800">${labels.time} </span><span class="text-stone-600">${spot.time}</span></div></div>
+                        <div class="flex items-center space-x-3"><i class="fa-solid fa-wallet text-hanoi-darkteal"></i><div><span class="font-bold text-stone-800">${labels.price} </span><span class="text-stone-600 font-semibold text-hanoi-ochre">${spot.price}</span></div></div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 text-sm">
+                        <div class="flex items-center space-x-2 text-hanoi-ochre font-bold mb-1"><i class="fa-solid fa-lightbulb"></i><span>${labels.tip}</span></div>
+                        <p class="text-amber-900 text-xs sm:text-sm">${spot.tips[currentLang]}</p>
+                    </div>
+                </div>
+                <div class="p-4 sm:p-6 bg-stone-50 border-t border-stone-100 flex items-center justify-between">
+                    <button onclick="toggleFavorite('${spot.id}', event); closeSpotModal();" class="flex items-center space-x-2 text-stone-700 hover:text-hanoi-terracotta font-semibold text-sm">
+                        <i class="${isFav ? 'fa-solid text-hanoi-terracotta' : 'fa-regular'} fa-heart text-lg"></i><span>${labels.fav}</span>
+                    </button>
+                    <button onclick="closeSpotModal()" class="bg-hanoi-teal hover:bg-hanoi-darkteal text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow transition-all">${labels.close}</button>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); document.getElementById('spotModalContent').classList.remove('scale-95'); }, 10);
+        }
+
+        function closeSpotModal() {
+            const modal = document.getElementById('spotModal');
+            modal.classList.add('opacity-0');
+            document.getElementById('spotModalContent').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function switchDay(dayNum) {
+            document.querySelectorAll('.day-tab').forEach(btn => {
+                btn.classList.remove('bg-hanoi-teal', 'text-white', 'shadow-sm');
+                btn.classList.add('text-stone-600');
+            });
+            const activeBtn = document.getElementById(`dayBtn${dayNum}`);
+            activeBtn.classList.remove('text-stone-600');
+            activeBtn.classList.add('bg-hanoi-teal', 'text-white', 'shadow-sm');
+
+            const container = document.getElementById('itineraryContent');
+            const list = itineraryData[dayNum];
+
+            container.innerHTML = `
+                <div class="relative border-l-2 border-hanoi-gold/30 ml-4 sm:ml-6 space-y-8">
+                    ${list.map(item => `
+                        <div class="relative pl-6 sm:pl-8 group">
+                            <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-hanoi-gold border-4 border-white shadow"></div>
+                            <span class="inline-block text-xs font-bold text-hanoi-gold uppercase tracking-wider bg-hanoi-paper px-2.5 py-0.5 rounded-full mb-1">${item.time}</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-stone-800 font-serif-title mt-1">${item.title[currentLang]}</h3>
+                            <p class="text-stone-600 text-sm mt-2 leading-relaxed">${item.desc[currentLang]}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function convertCurrency() {
+            const vnd = parseFloat(document.getElementById('vndInput').value) || 0;
+            const cny = (vnd / 3500).toFixed(1);
+            const usd = (vnd / 25500).toFixed(1);
+            document.getElementById('cnyOutput').innerText = `¥ ${cny}`;
+            document.getElementById('usdOutput').innerText = `$ ${usd}`;
+        }
+
+        function renderPhrases() {
+            const container = document.getElementById('phrasesList');
+            container.innerHTML = phrasesData.map(p => `
+                <div class="p-3 bg-stone-50 hover:bg-hanoi-paper/60 rounded-xl border border-stone-200/60 flex items-center justify-between transition-colors">
+                    <div>
+                        <div class="font-bold text-stone-800 text-sm font-mono">${p.vi}</div>
+                        <div class="text-xs text-stone-500">${p.cn[currentLang]} <span class="text-hanoi-gold ml-1">(${p.phonetic[currentLang]})</span></div>
+                    </div>
+                    <button onclick="speakVietnamese('${p.vi}')" class="w-8 h-8 rounded-full bg-white border border-stone-200 text-hanoi-teal hover:bg-hanoi-teal hover:text-white transition-all flex items-center justify-center shadow-sm">
+                        <i class="fa-solid fa-volume-high text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function speakVietnamese(text) {
+            const msg = currentLang === 'en' ? 'Speaking: ' : '正在朗读: ';
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'vi-VN';
+                window.speechSynthesis.speak(utterance);
+                showToast(`${msg}"${text}"`);
+            } else {
+                showToast(`${msg}${text}`);
+            }
+        }
+
+        function spinRandomFood() {
+            const resultTitle = document.getElementById('randomResultTitle');
+            const resultSub = document.getElementById('randomResultSub');
+            
+            resultTitle.innerText = currentLang === 'en' ? 'Spinning...' : '抽取中...';
+            resultSub.innerText = currentLang === 'en' ? 'Please wait...' : '转盘旋转中，请稍候...';
+
+            let count = 0;
+            const interval = setInterval(() => {
+                const rand = spotsData[Math.floor(Math.random() * spotsData.length)];
+                const cnT = rand.subtitle[currentLang];
+                resultTitle.innerText = cnT.includes('·') ? cnT.split('·')[1].trim() : cnT;
+                count++;
+                if (count > 10) {
+                    clearInterval(interval);
+                    const finalPick = spotsData[Math.floor(Math.random() * spotsData.length)];
+                    resultTitle.innerText = finalPick.title;
+                    resultSub.innerText = finalPick.subtitle[currentLang];
+                    const toastMsg = currentLang === 'en' ? `You got: ${finalPick.title}!` : `为你抽到了: ${finalPick.title}！`;
+                    showToast(toastMsg);
+                }
+            }, 100);
+        }
+
+        function toggleFavorite(id, event) {
+            if(event) event.stopPropagation();
+            const index = favorites.indexOf(id);
+            const msgs = {
+                removed: { 'zh-CN': '已从行程单移除', 'zh-TW': '已從行程單移除', 'en': 'Removed from favorites' },
+                added: { 'zh-CN': '已保存至我的河内行程！', 'zh-TW': '已保存至我的河內行程！', 'en': 'Added to favorites!' }
+            };
+
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast(msgs.removed[currentLang]);
+            } else {
+                favorites.push(id);
+                showToast(msgs.added[currentLang]);
+            }
+            
+            localStorage.setItem('hanoi_favs', JSON.stringify(favorites));
+            updateFavBadge();
+            filterCategory(currentCategory);
+            renderFavList();
+        }
+
+        function updateFavBadge() {
+            document.getElementById('favCountBadge').innerText = favorites.length;
+        }
+
+        function toggleFavDrawer(open) {
+            const drawer = document.getElementById('favDrawer');
+            if (open) {
+                renderFavList();
+                drawer.classList.remove('translate-x-full');
+            } else {
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function renderFavList() {
+            const container = document.getElementById('favListContainer');
+            if (favorites.length === 0) {
+                const emptyMsg = currentLang === 'en' ? 'No saved items.' : (currentLang === 'zh-TW' ? '暫無收藏地點' : '暂无收藏地点');
+                container.innerHTML = `<div class="text-center py-12 text-stone-400"><i class="fa-regular fa-heart text-4xl mb-3 text-stone-300"></i><p class="text-sm">${emptyMsg}</p></div>`;
+                return;
+            }
+
+            const favSpots = spotsData.filter(s => favorites.includes(s.id));
+            container.innerHTML = favSpots.map(s => `
+                <div class="p-3 bg-stone-50 rounded-2xl border border-stone-200 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <img src="${s.image}" class="w-12 h-12 rounded-xl object-cover" onerror="this.src='${s.fallbackImage}'">
+                        <div>
+                            <h4 class="font-bold text-stone-800 text-sm font-serif-title line-clamp-1">${s.title}</h4>
+                            <span class="text-[11px] text-hanoi-gold line-clamp-1">${s.subtitle[currentLang]}</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleFavorite('${s.id}')" class="text-stone-400 hover:text-hanoi-terracotta p-2">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function clearAllFavorites() {
+            favorites = [];
+            localStorage.setItem('hanoi_favs', JSON.stringify(favorites));
+            updateFavBadge();
+            renderFavList();
+            filterCategory(currentCategory);
+            showToast(currentLang === 'en' ? 'Favorites cleared' : (currentLang === 'zh-TW' ? '已清空所有收藏' : '已清空所有收藏'));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
